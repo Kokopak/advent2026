@@ -1,30 +1,22 @@
-use std::collections::HashSet;
+fn shortest(program: &str) -> u32 {
+    for size in 1..=program.len() {
+        let mut pattern = vec![b'?'; size];
 
-use itertools::Itertools;
+        let mut work = true;
 
-fn compatible(a: &[u8], b: &[u8]) -> bool {
-    for (&other, &letter) in a.iter().zip(b) {
-        if other != letter && other != b'?' && letter != b'?' {
-            return false;
+        for (i, l) in program.bytes().enumerate() {
+            if pattern[i % size] == b'?' {
+                pattern[i % size] = l;
+            }
+
+            if l != pattern[i % size] && l != b'?' {
+                work = false;
+                break;
+            }
+
         }
-    }
 
-    true
-}
-
-fn shortest(program: &String) -> u32 {
-    for size in 1..program.len() + 1 {
-        let chunks: HashSet<&[u8]> = program
-            .as_bytes()
-            .chunks(size)
-            .filter(|chunk| !chunk.iter().all(|&letter| letter == b'?'))
-            .collect();
-
-        if chunks
-            .iter()
-            .array_combinations()
-            .all(|[a, b]| compatible(a, b))
-        {
+        if work {
             return size as u32;
         }
     }
@@ -37,7 +29,7 @@ fn main() {
     let p1: u32 = content
         .trim()
         .lines()
-        .map(|line| shortest(&String::from(line)))
+        .map(|line| shortest(line))
         .sum();
 
     let p2: u32 = shortest(&content.trim().replace(['\n', '\r'], ""));
